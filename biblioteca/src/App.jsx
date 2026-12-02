@@ -10,7 +10,7 @@ export default function App() {
       <Header />
       <main className="mx-auto max-w-6xl space-y-4 px-4 py-8">
         <h2 className="text-xl font-semibold">Catálogo</h2>
-        <BookGrid books={books} />
+        <BookGrid livros={livros} />
       </main>
       <Footer />
     </div>
