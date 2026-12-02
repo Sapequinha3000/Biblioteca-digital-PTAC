@@ -1,5 +1,5 @@
 
-export const books = [
+export const livros = [
   { id: 1, title: "Dom Casmurro", author: "Machado de Assis", genre: "Romance", pages: 256, available: true },
   { id: 2, title: "Iracema", author: "José de Alencar", genre: "Romance", pages: 160, available: false },
   { id: 3, title: "O Cortiço", author: "Aluísio Azevedo", genre: "Romance", pages: 288, available: true },
