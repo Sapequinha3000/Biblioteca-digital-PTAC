@@ -1,47 +1,73 @@
 import { useState } from "react";
-import { COR_POR_GENERO } from "../data/livros";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { COR_POR_GENERO } from "@/data/livros";
+import { consultar } from "@/lib/availability";
+import { emit } from "@/lib/eventBus";
 
-export default function BookCard({ livro }) {
-  const [erroImagem, setErroImagem] = useState(false);
+export default function BookCard({ book, emprestado, onEmprestar }) {
+  const { id, title, author, genre, pages, available } = book;
+  const [semCapa, setSemCapa] = useState(false);
+  const [consulta, setConsulta] = useState("");
+
+  async function handleConsultar() {
+    setConsulta("Consultando...");
+    const ok = await consultar(book);
+    const texto = ok ? "Disponível para empréstimo" : "Indisponível no momento";
+    setConsulta(texto);
+    emit(`Consulta concluída: ${title} - ${texto}`);
+  }
+
+  let rotulo = "Emprestar";
+  if (emprestado) rotulo = "Emprestado";
+  else if (!available) rotulo = "Indisponível";
 
   return (
-    <article className="group overflow-hidden rounded-2xl border border-white/10 bg-slate-900 shadow-lg transition duration-300 hover:-translate-y-1 hover:border-amber-300/40 hover:shadow-amber-300/10">
-      <div className="relative aspect-[2/3] overflow-hidden">
-        {!erroImagem ? (
-          <img
-            src={`/capas/${livro.id}.jpg`}
-            alt={`Capa do livro ${livro.title}`}
-            onError={() => setErroImagem(true)}
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-          />
-        ) : (
+    <Card className="group gap-0 overflow-hidden py-0 transition hover:-translate-y-1 hover:shadow-xl">
+      <div className="aspect-[2/3] overflow-hidden">
+        {semCapa ? (
           <div
-            className={`flex h-full w-full items-center justify-center font-titulo text-7xl font-bold text-white/90 ${COR_POR_GENERO[livro.genre]}`}
+            className={`flex h-full items-center justify-center text-6xl font-bold text-white ${COR_POR_GENERO[genre]}`}
           >
-            {livro.title.trim().charAt(0)}
+            {title.charAt(0)}
           </div>
+        ) : (
+          <img
+            src={`/capas/${id}.jpg`}
+            alt={title}
+            onError={() => setSemCapa(true)}
+            className="h-full w-full object-cover transition group-hover:scale-105"
+          />
         )}
-
-        <span
-          className={`absolute right-2 top-2 rounded-full px-2.5 py-1 text-xs font-semibold backdrop-blur ${
-            livro.available
-              ? "bg-emerald-500/90 text-white"
-              : "bg-red-600/90 text-white"
-          }`}
-        >
-          {livro.available ? "Disponível" : "Indisponível"}
-        </span>
       </div>
 
       <div className="space-y-1 p-4">
-        <h3 className="font-titulo text-lg leading-snug text-amber-50">
-          {livro.title.trim()}
-        </h3>
-        <p className="text-sm text-slate-300">{livro.author}</p>
-        <p className="text-xs text-slate-400">
-          {livro.genre} · {livro.pages} páginas
+        <h3 className="font-semibold">{title}</h3>
+        <p className="text-sm text-stone-600 dark:text-stone-300">{author}</p>
+        <p className="text-xs text-stone-500">
+          {genre} · {pages} páginas
         </p>
+        {consulta && (
+          <p className="text-sm text-emerald-600 dark:text-emerald-400">{consulta}</p>
+        )}
+        <div className="flex flex-col gap-2 pt-2 sm:flex-row">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleConsultar}
+            disabled={consulta === "Consultando..."}
+          >
+            Consultar disponibilidade
+          </Button>
+          <Button
+            size="sm"
+            onClick={() => onEmprestar(book)}
+            disabled={!available || emprestado}
+          >
+            {rotulo}
+          </Button>
+        </div>
       </div>
-    </article>
+    </Card>
   );
 }
